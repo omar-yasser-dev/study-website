@@ -119,6 +119,11 @@ function onScroll() {
     // ظل الهيدر بيظهر بعد أول تمرير بسيط
     header.classList.toggle("is-scrolled", window.scrollY > 60);
 
+    // لو المستخدم لمس التمرير بعد ما التمرير السلس خلص، الاختيار يرجّع يتبع الصفحة
+    if (lockedId !== null && Date.now() > scrollLockUntil) {
+      lockedId = null;
+    }
+
     updateActiveLesson();
     scheduleSettle();
   });
@@ -133,6 +138,7 @@ function scheduleSettle() {
 // ===== 6) الضغط على رابط درس =====
 // الدرس اللي المستخدم اختاره بنفسه (بيفضل هو المميّز لحد ما يتمرر لوحده)
 let lockedId = null;
+let scrollLockUntil = 0;
 
 navLinks.forEach((link) => {
   link.addEventListener("click", (event) => {
@@ -150,8 +156,9 @@ navLinks.forEach((link) => {
       behavior: reduceMotion.matches ? "auto" : "smooth",
     });
 
-    // بنقفل التمييز على الدرس اللي اتضغط عليه
+    // بنقفل التمييز على الدرس اللي اتضغط عليه شوية لحد ما التمرير يخلص
     lockedId = id;
+    scrollLockUntil = Date.now() + 900;
     setActive(id);
 
     // نحدّث الرابط في شريط العنوان من غير ما نضيف خطوة جديدة في الهيستوري
@@ -164,16 +171,6 @@ navLinks.forEach((link) => {
 // ===== 7) التشغيل =====
 window.addEventListener("scroll", onScroll, { passive: true });
 
-// أول ما المستخدم يتمرر بنفسه (بالماوس أو بالإصبع أو بالكيبورد) نرجّع التمييز يتبع التمرير
-["wheel", "touchmove", "keydown"].forEach((eventName) => {
-  window.addEventListener(
-    eventName,
-    () => {
-      lockedId = null;
-    },
-    { passive: true }
-  );
-});
 window.addEventListener("resize", () => {
   updateHeaderOffset();
   updateActiveLesson();
@@ -187,6 +184,7 @@ const startId = window.location.hash ? window.location.hash.replace("#", "") : "
 if (startId && document.getElementById(startId)) {
   // الدرس اللي في الرابط بيفضل هو المميّز
   lockedId = startId;
+  scrollLockUntil = Date.now() + 900;
   setActive(startId);
 } else {
   updateActiveLesson();
