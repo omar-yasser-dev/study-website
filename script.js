@@ -119,8 +119,12 @@ function onScroll() {
     // ظل الهيدر بيظهر بعد أول تمرير بسيط
     header.classList.toggle("is-scrolled", window.scrollY > 60);
 
-    // لو المستخدم لمس التمرير بعد ما التمرير السلس خلص، الاختيار يرجّع يتبع الصفحة
-    if (lockedId !== null && Date.now() > scrollLockUntil) {
+    // لو المستخدم تمرّر بعد ما التمرير السلس خلص، الاختيار يرجّع يتبع الصفحة
+    if (
+      lockedId !== null &&
+      Date.now() > scrollLockUntil &&
+      Math.abs(window.scrollY - lockPositionY) > 40
+    ) {
       lockedId = null;
     }
 
@@ -139,6 +143,7 @@ function scheduleSettle() {
 // الدرس اللي المستخدم اختاره بنفسه (بيفضل هو المميّز لحد ما يتمرر لوحده)
 let lockedId = null;
 let scrollLockUntil = 0;
+let lockPositionY = 0;
 
 navLinks.forEach((link) => {
   link.addEventListener("click", (event) => {
@@ -156,9 +161,13 @@ navLinks.forEach((link) => {
       behavior: reduceMotion.matches ? "auto" : "smooth",
     });
 
-    // بنقفل التمييز على الدرس اللي اتضغط عليه شوية لحد ما التمرير يخلص
+    // بنقفل التمييز على الدرس اللي اتضغط عليه
     lockedId = id;
     scrollLockUntil = Date.now() + 900;
+    // بنسجّل مكان الوقوف بعد ما التمرير السلس يخلص
+    setTimeout(() => {
+      lockPositionY = window.scrollY;
+    }, 900);
     setActive(id);
 
     // نحدّث الرابط في شريط العنوان من غير ما نضيف خطوة جديدة في الهيستوري
@@ -185,6 +194,9 @@ if (startId && document.getElementById(startId)) {
   // الدرس اللي في الرابط بيفضل هو المميّز
   lockedId = startId;
   scrollLockUntil = Date.now() + 900;
+  setTimeout(() => {
+    lockPositionY = window.scrollY;
+  }, 900);
   setActive(startId);
 } else {
   updateActiveLesson();
