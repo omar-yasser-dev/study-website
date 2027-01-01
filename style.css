@@ -1,0 +1,85 @@
+* {
+      box-sizing: border-box;
+      }
+
+      body {
+        font-family: Tahoma, Arial, sans-serif;
+          background-color: #f1f5f9;
+            color: #0f172a;
+              margin: 0;
+                padding: 24px;
+                  line-height: 1.7;
+                  }
+
+                  .site-header {
+                    max-width: 850px;
+                      margin: 0 auto 24px;
+                        background: #ffffff;
+                          padding: 24px;
+                            border-radius: 14px;
+                              box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+                              }
+
+                              .site-header h1 {
+                                margin: 0 0 8px;
+                                  font-size: 24px;
+                                  }
+
+                                  .site-header p {
+                                    margin: 0 0 16px;
+                                      color: #475569;
+                                      }
+
+                                      .lessons-nav {
+                                        display: flex;
+                                          flex-wrap: wrap;
+                                            gap: 8px;
+                                            }
+
+                                            .nav-link {
+                                              text-decoration: none;
+                                                background-color: #e2e8f0;
+                                                  color: #1e293b;
+                                                    padding: 8px 12px;
+                                                      border-radius: 8px;
+                                                        font-size: 14px;
+                                                          transition: 0.2s;
+                                                          }
+
+                                                          .nav-link:hover,
+                                                          .nav-link.active {
+                                                            background-color: #2563eb;
+                                                              color: #ffffff;
+                                                              }
+
+                                                              .lessons-container {
+                                                                max-width: 850px;
+                                                                  margin: 0 auto;
+                                                                    display: grid;
+                                                                      gap: 16px;
+                                                                      }
+
+                                                                      .lesson-card {
+                                                                        background: #ffffff;
+                                                                          padding: 20px 24px;
+                                                                            border-radius: 12px;
+                                                                              border-right: 5px solid #cbd5e1;
+                                                                                box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+                                                                                  transition: 0.2s;
+                                                                                  }
+
+                                                                                  .lesson-card.highlighted {
+                                                                                    border-right-color: #2563eb;
+                                                                                      background-color: #eff6ff;
+                                                                                      }
+
+                                                                                      .lesson-card h2 {
+                                                                                        margin: 0 0 8px;
+                                                                                          font-size: 19px;
+                                                                                          }
+
+                                                                                          .lesson-card p {
+                                                                                            margin: 0;
+                                                                                              color: #334155;
+                                                                                              }
+
