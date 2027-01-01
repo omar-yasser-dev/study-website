@@ -147,6 +147,15 @@ function scheduleSettle() {
 }
 
 // ===== 6) الضغط على رابط درس =====
+// بنحسب مكان الدرس على أساس إن الهيدر هيبقى مطوي (هو بيصغر أول ما نتمرر)
+function lessonScrollTop(card) {
+  const titleBlock = document.querySelector(".header-top");
+  const isExpanded = !header.classList.contains("is-scrolled");
+  const expandedExtra = isExpanded && titleBlock ? titleBlock.offsetHeight : 0;
+  const cardTop = card.getBoundingClientRect().top + window.scrollY;
+  return Math.max(cardTop - expandedExtra - headerOffset() - 12, 0);
+}
+
 // الدرس اللي المستخدم اختاره بنفسه (بيفضل هو المميّز لحد ما يتمرر لوحده)
 let lockedId = null;
 let scrollLockUntil = 0;
@@ -161,10 +170,8 @@ navLinks.forEach((link) => {
     event.preventDefault();
 
     // بننزل للبطاقة مع ترك مسافة فوقها بمقدار ارتفاع الهيدر
-    const top = card.getBoundingClientRect().top + window.scrollY - headerOffset() - 12;
-
     window.scrollTo({
-      top: Math.max(top, 0),
+      top: lessonScrollTop(card),
       behavior: reduceMotion.matches ? "auto" : "smooth",
     });
 
@@ -205,6 +212,11 @@ if (startId && document.getElementById(startId)) {
     lockPositionY = window.scrollY;
   }, 900);
   setActive(startId);
+
+  // بنظبّط مكان الدرس بعد ما الصفحة تترسم (الهيدر بيسيب مسافة فوق العنوان)
+  requestAnimationFrame(() => {
+    window.scrollTo({ top: lessonScrollTop(document.getElementById(startId)), behavior: "auto" });
+  });
 } else {
   updateActiveLesson();
 }
