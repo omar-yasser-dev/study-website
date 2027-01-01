@@ -82,6 +82,9 @@ function centerActiveLink() {
 function updateActiveLesson() {
   if (!lessonCards.length) return;
 
+  // لو المستخدم اختار درس بنفسه، منسيبش التمرير يغيّر اختياره
+  if (lockedId !== null) return;
+
   const offset = headerOffset() + 24;
   let current = lessonCards[0];
 
@@ -116,11 +119,7 @@ function onScroll() {
     // ظل الهيدر بيظهر بعد أول تمرير بسيط
     header.classList.toggle("is-scrolled", window.scrollY > 60);
 
-    // أثناء التمرير السلس بعد الضغط، بنسيب الرابط المختار ثابت شوية
-    if (Date.now() >= ignoreSpyUntil) {
-      updateActiveLesson();
-    }
-
+    updateActiveLesson();
     scheduleSettle();
   });
 }
@@ -128,17 +127,12 @@ function onScroll() {
 // بعد ما التمرير يهدى (وإن الهيدر يكون خلص يتصغّر) بنعيد الحساب مرة أخيرة
 function scheduleSettle() {
   clearTimeout(settleTimer);
-  settleTimer = setTimeout(() => {
-    if (Date.now() < ignoreSpyUntil) {
-      scheduleSettle();
-      return;
-    }
-    updateActiveLesson();
-  }, 280);
+  settleTimer = setTimeout(updateActiveLesson, 280);
 }
 
 // ===== 6) الضغط على رابط درس =====
-let ignoreSpyUntil = 0;
+// الدرس اللي المستخدم اختاره بنفسه (بيفضل هو المميّز لحد ما يتمرر لوحده)
+let lockedId = null;
 
 navLinks.forEach((link) => {
   link.addEventListener("click", (event) => {
@@ -156,20 +150,30 @@ navLinks.forEach((link) => {
       behavior: reduceMotion.matches ? "auto" : "smooth",
     });
 
+    // بنقفل التمييز على الدرس اللي اتضغط عليه
+    lockedId = id;
     setActive(id);
 
     // نحدّث الرابط في شريط العنوان من غير ما نضيف خطوة جديدة في الهيستوري
     if (history.replaceState) {
       history.replaceState(null, "", "#" + id);
     }
-
-    // نسيب التمييز ثابت لحد ما التمرير السلس يخلص
-    ignoreSpyUntil = Date.now() + (reduceMotion.matches ? 0 : 700);
   });
 });
 
 // ===== 7) التشغيل =====
 window.addEventListener("scroll", onScroll, { passive: true });
+
+// أول ما المستخدم يتمرر بنفسه (بالماوس أو بالإصبع أو بالكيبورد) نرجّع التمييز يتبع التمرير
+["wheel", "touchmove", "keydown"].forEach((eventName) => {
+  window.addEventListener(
+    eventName,
+    () => {
+      lockedId = null;
+    },
+    { passive: true }
+  );
+});
 window.addEventListener("resize", () => {
   updateHeaderOffset();
   updateActiveLesson();
@@ -181,10 +185,9 @@ updateHeaderOffset();
 // لو الصفحة اتفتحت برابط فيه #lesson-x نبدأ من الدرس ده
 const startId = window.location.hash ? window.location.hash.replace("#", "") : "";
 if (startId && document.getElementById(startId)) {
+  // الدرس اللي في الرابط بيفضل هو المميّز
+  lockedId = startId;
   setActive(startId);
-  // نسيب الدرس اللي في الرابط هو النشط لحد ما المستخدم يبدأ يتمرر بنفسه
-  ignoreSpyUntil = Date.now() + 600;
-  updateActiveLesson();
 } else {
   updateActiveLesson();
 }
