@@ -104,6 +104,7 @@ function updateActiveLesson() {
 
 // ===== 5) ربط التمرير بالصفحة (بـ requestAnimationFrame عشان الأداء) =====
 let ticking = false;
+let settleTimer = null;
 
 function onScroll() {
   if (ticking) return;
@@ -119,7 +120,21 @@ function onScroll() {
     if (Date.now() >= ignoreSpyUntil) {
       updateActiveLesson();
     }
+
+    scheduleSettle();
   });
+}
+
+// بعد ما التمرير يهدى (وإن الهيدر يكون خلص يتصغّر) بنعيد الحساب مرة أخيرة
+function scheduleSettle() {
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(() => {
+    if (Date.now() < ignoreSpyUntil) {
+      scheduleSettle();
+      return;
+    }
+    updateActiveLesson();
+  }, 280);
 }
 
 // ===== 6) الضغط على رابط درس =====
@@ -167,8 +182,9 @@ updateHeaderOffset();
 const startId = window.location.hash ? window.location.hash.replace("#", "") : "";
 if (startId && document.getElementById(startId)) {
   setActive(startId);
+  // نسيب الدرس اللي في الرابط هو النشط لحد ما المستخدم يبدأ يتمرر بنفسه
+  ignoreSpyUntil = Date.now() + 600;
+  updateActiveLesson();
 } else {
-  setActive(lessonCards.length ? lessonCards[0].id : "");
+  updateActiveLesson();
 }
-
-updateActiveLesson();
