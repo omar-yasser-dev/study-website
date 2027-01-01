@@ -226,13 +226,29 @@ a:focus-visible {
     padding: 16px 14px 8px;
   }
 
+  /*
+    على الموبايل العناوين طويلة، فلو الشريط لفّ هيبقى 5 صفوف
+    وياخد ثلث الشاشة وهو ثابت. عشان كده بنخليه صف واحد بيتزحلق بالعرض.
+  */
   .lessons-nav {
+    flex-wrap: nowrap;
     gap: 6px;
     padding: 10px 14px 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .lessons-nav::-webkit-scrollbar {
+    display: none;
   }
 
   .nav-link {
-    padding: 6px 11px;
+    flex: 0 0 auto;
+    scroll-snap-align: center;
+    padding: 6px 12px;
   }
 
   .lessons-container {
