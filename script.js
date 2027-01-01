@@ -16,7 +16,8 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 // بنقيسه من الواقع (مش رقم ثابت) لأن الشريط بيلف على الموبايل وبيبقى أطول
 function updateHeaderOffset() {
   if (!nav) return;
-  const height = nav.offsetHeight + 26;
+  // ارتفاع الشريط + الشريط المتدرج والحد السفلي (حوالي 4 بكسل)
+  const height = nav.offsetHeight + 6;
   document.documentElement.style.setProperty("--header-h", height + "px");
 }
 
