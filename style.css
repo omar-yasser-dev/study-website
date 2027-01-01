@@ -40,6 +40,9 @@ html {
 
 body {
   margin: 0;
+  /* بنوقف "تثبيت مكان التمرير" بتاع المتصفح، لأن تصغير الهيدر بيغيّر ارتفاع
+     الصفحة فكان بيزحلق مكان التمرير ويغطي عنوان الدرس */
+  overflow-anchor: none;
   font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
   font-size: 16px;
   line-height: 1.9;
