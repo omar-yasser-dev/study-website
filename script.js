@@ -53,6 +53,28 @@ function setActive(id) {
       card.classList.add("highlighted");
     }
   });
+
+  // على الموبايل الشريط بيتزحلق بالعرض، فبنقرّب الرابط النشط للنص
+  centerActiveLink();
+}
+
+function centerActiveLink() {
+  if (!nav) return;
+
+  const active = nav.querySelector(".nav-link.active");
+  if (!active) return;
+
+  // لو كل الروابط ظاهرة مش محتاجين نزحلق حاجة
+  if (nav.scrollWidth <= nav.clientWidth + 2) return;
+
+  const navBox = nav.getBoundingClientRect();
+  const linkBox = active.getBoundingClientRect();
+  const distance = linkBox.left + linkBox.width / 2 - (navBox.left + navBox.width / 2);
+
+  nav.scrollBy({
+    left: distance,
+    behavior: reduceMotion.matches ? "auto" : "smooth",
+  });
 }
 
 // ===== 4) مين الدرس اللي احنا واقفين عنده دلوقتي؟ =====
