@@ -116,8 +116,15 @@ function onScroll() {
   requestAnimationFrame(() => {
     ticking = false;
 
-    // ظل الهيدر بيظهر بعد أول تمرير بسيط
-    header.classList.toggle("is-scrolled", window.scrollY > 60);
+    // ظل الهيدر وتصغير العنوان: بنصغّره بعد 60 بكسل، ونرجّعه لما نوصل لأول 20 بكسل.
+    // الرقمين مختلفين عشان ما يحصلش اهتزاز، لأن تصغير الهيدر بيقلّل ارتفاع الصفحة
+    // وده ممكن يرجّع مكان التمرير لفوق تاني.
+    const isScrolled = header.classList.contains("is-scrolled");
+    if (!isScrolled && window.scrollY > 60) {
+      header.classList.add("is-scrolled");
+    } else if (isScrolled && window.scrollY < 20) {
+      header.classList.remove("is-scrolled");
+    }
 
     // لو المستخدم تمرّر بعد ما التمرير السلس خلص، الاختيار يرجّع يتبع الصفحة
     if (
